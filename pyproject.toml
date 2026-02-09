@@ -1,0 +1,23 @@
+[project]
+name = "ws-lsp"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Jean-Sebastien Dieu",email = "dieu.jsebastien@yahoo.com"}
+]
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.poetry]
+packages = [
+    {include = "src"}
+]
+
+[project.scripts]
+todo = 'src.main:main'
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
