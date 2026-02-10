@@ -1,0 +1,7 @@
+user John {
+  role: "Senior BackEnd Developer"
+  name: "John Snow"
+}
+user Aria {
+  name: "Aria Stark"
+}
