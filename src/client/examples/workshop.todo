@@ -12,22 +12,11 @@ user Aria {
 
 # --- Tags ---------------------------------------------------
 
-tag lsp {
+tag workshop {
   color: "blue"
 }
 
-tag workshop {
-  color: "green"
-}
-
 # --- Tasks --------------------------------------------------
-
-task prepare_workshop {
-  title: "Prepare LSP Workshop"
-  assignee: John
-  tags: [lsp, workshop]
-  status: in_progress
-}
 
 task slides_intro {
   title: "Introductory Slides"
@@ -35,8 +24,19 @@ task slides_intro {
   tags: [workshop]
   status: todo
 }
+task prepare_workshop {
+  title: "Prepare LSP Workshop"
+  assignee: John
+  tags: [lsp, workshop]
+  status: in_progress
+}
+
 
 
 user Aria {
   name: "Aria Stark"
+}
+
+tag lsp {
+  color: "green"
 }

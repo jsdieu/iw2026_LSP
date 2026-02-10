@@ -39,27 +39,46 @@ server = TODOLSPServer()
 
 @server.feature(lsp_types.TEXT_DOCUMENT_FORMATTING)
 async def format_document(ls: TODOLSPServer, params: lsp_types.DocumentFormattingParams) -> list[lsp_types.TextEdit]:
-    ls.info(f"Formatting document: {params.text_document.uri}...")
-    # Get document from workspace
-    text_doc = ls.workspace.text_documents[params.text_document.uri]
-    document = ls.linter.lint(ls.parser.parse(text_doc.source))
-    if all(d.is_warning for d in document.diagnostics):
-        users: dict[str, Block] = {}
-        for u in document.blocks:
-            if u.kind == "user":
-                users[u.name] = u
-
-        formatted = []
-        for user in sorted(users.values(), key=lambda u: u.name):
-            formatted.append(f"user {user.name} {{")
-            for property_k, property_v in user.properties.items():
+    def format_blocks(blocks: dict[str, Block]) -> list[str]:
+        formatted: list[str] = []
+        for block in sorted(blocks.values(), key=lambda b: b.name):
+            formatted.append(f"{block.kind} {block.name} {{")
+            for property_k, property_v in block.properties.items():
                 formatted.append(
                     f"  {property_k}: {property_v}"
                 )
             formatted.append("}}")
             formatted.append("")
             formatted.append("")
+        return formatted
 
+    ls.info(f"Formatting document: {params.text_document.uri}...")
+    # Get document from workspace
+    text_doc = ls.workspace.text_documents[params.text_document.uri]
+    document = ls.linter.lint(ls.parser.parse(text_doc.source))
+    if all(d.is_warning for d in document.diagnostics):
+        users: dict[str, Block] = {}
+        tags: dict[str, Block] = {}
+        tasks: dict[str, Block] = {}
+        for u in document.blocks:
+            match u.kind:
+                case "user":
+                    users[u.name] = u
+                case "tag":
+                    tags[u.name] = u
+                case "task":
+                    tasks[u.name] = u
+
+        formatted = []
+        formatted.extend(
+            format_blocks(users)
+        )
+        formatted.extend(
+            format_blocks(tags)
+        )
+        formatted.extend(
+            format_blocks(tasks)
+        )
         edit = lsp_types.TextEdit(
             range=lsp_types.Range(
                 start=lsp_types.Position(line=0, character=0),
