@@ -3,6 +3,8 @@ import logging
 
 from pygls.lsp.server import LanguageServer
 from lsprotocol import types as lsp_types
+
+from src.dsl.models import Block
 from src.dsl.parser import Parser
 from src.dsl.linter import Linter
 
@@ -35,8 +37,45 @@ class TODOLSPServer(LanguageServer):
 server = TODOLSPServer()
 
 
+@server.feature(lsp_types.TEXT_DOCUMENT_FORMATTING)
+async def format_document(ls: TODOLSPServer, params: lsp_types.DocumentFormattingParams) -> list[lsp_types.TextEdit]:
+    ls.info(f"Formatting document: {params.text_document.uri}...")
+    # Get document from workspace
+    text_doc = ls.workspace.text_documents[params.text_document.uri]
+    document = ls.linter.lint(ls.parser.parse(text_doc.source))
+    if all(d.is_warning for d in document.diagnostics):
+        users: dict[str, Block] = {}
+        for u in document.blocks:
+            if u.kind == "user":
+                users[u.name] = u
+
+        formatted = []
+        for user in sorted(users.values(), key=lambda u: u.name):
+            formatted.append(f"user {user.name} {{")
+            for property_k, property_v in user.properties.items():
+                formatted.append(
+                    f"  {property_k}: {property_v}"
+                )
+            formatted.append("}}")
+            formatted.append("")
+            formatted.append("")
+
+        edit = lsp_types.TextEdit(
+            range=lsp_types.Range(
+                start=lsp_types.Position(line=0, character=0),
+                end=lsp_types.Position(
+                    line=len(text_doc.lines),
+                    character=0
+                ),
+            ),
+            new_text="\n".join(formatted),
+        )
+        return [edit]
+    return []
+
+
 @server.feature(lsp_types.TEXT_DOCUMENT_DID_OPEN)
-async def did_open(ls: TODOLSPServer, params: lsp_types.DidOpenTextDocumentParams):
+async def did_open(ls: TODOLSPServer, params: lsp_types.DidOpenTextDocumentParams) -> None:
     """Text document did open notification."""
     ls.info(f"Text Document Did Open: Validating {params.text_document.uri}...")
     # Get document from workspace

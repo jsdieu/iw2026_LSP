@@ -83,6 +83,14 @@ class LSPClient:
             if callback is not None:
                 callback(msg)
 
+    def process_message(self, cb: t.Callable[[dict], None]) -> None:
+        messages = self.read_messages()
+        for msg in messages:
+            for gcb in self._global_callbacks.values():
+                gcb(msg)
+
+            cb(msg)
+
     def initialize(self):
         """Handshake with the LSP server."""
         print("⏳ Handshaking with the LSP server ...")
@@ -141,7 +149,8 @@ class TerminalLSPDemo:
             print("\nSelect your request :")
             print("0 - turn off debug" if debug else "1 - turn on debug")
             print("1 - didOpen (open a file)")
-            print("2 - quit")
+            print("2 - formatDocument")
+            print("3 - quit")
             choice = input("Choice: ").strip()
 
             match choice:
@@ -155,9 +164,36 @@ class TerminalLSPDemo:
                 case "1":
                     self._handle_did_open()
                 case "2":
+                    self._handle_format_document()
+                case "3":
                     break
                 case _:
                     print("Invalid choice")
+
+    def _handle_format_document(self):
+        filename = input(f"File path relative to {os.getcwd()} (default: examples/format.todo): ").strip()
+        filename = filename or "examples/format.todo"
+        uri = f"file:///{filename}"
+        self.client.send_message(
+            {
+                "jsonrpc": "2.0",
+                "method": "textDocument/formatting",
+                "id": next(self.client.next_request_id),
+                "params": {
+                    "textDocument": {
+                        "uri": uri,
+                    },
+                    "options": {
+                        "tabSize": 2,
+                        "insertSpaces": True
+                    }
+                }
+            }
+        )
+        def dump_new_text(msg: dict) -> None:
+            print(msg["result"][0]["newText"])
+
+        self.client.process_message(dump_new_text)
 
     def _handle_did_open(self):
         filename = input(f"File path relative to {os.getcwd()} (default: examples/workshop.todo): ").strip()

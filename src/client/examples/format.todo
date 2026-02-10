@@ -2,6 +2,8 @@ user John {
   role: "Senior BackEnd Developer"
   name: "John Snow"
 }
+
+# This is a nice comment
 user Aria {
   name: "Aria Stark"
 }

@@ -13,6 +13,14 @@ class Diagnostic:
     message: str
     severity: Severity
 
+    @property
+    def is_warning(self) -> bool:
+        return self.severity == "Warning"
+
+    @property
+    def is_error(self) -> bool:
+        return self.severity == "Error"
+
     @classmethod
     def error(cls, line: int, column: int, message: str) -> Diagnostic:
         return cls(line=line, column=column, message=message, severity="Error")
