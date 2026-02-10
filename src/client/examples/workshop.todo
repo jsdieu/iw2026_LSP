@@ -10,6 +10,10 @@ user Aria {
   name: "Aria Stark"
 }
 
+user Aria {
+  name: "Aria Stark"
+}
+
 # --- Tags ---------------------------------------------------
 
 tag lsp {
@@ -35,17 +39,3 @@ task slides_intro {
   tags: [workshop]
   status: todo
 }
-
-# --- Intentional errors ------------------------------------
-
-task broken_task {
-  assignee: bob
-  status: started
-}
-
-user John {
-  name: "John Duplicate"
-}
-
-task missing_brace {
-  title: "Never closed task!"

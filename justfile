@@ -75,3 +75,6 @@ format-check:
 
 parse some_file:
     @poetry run todo {{ some_file }}
+
+start-client:
+    @cd {{ JUST_DIRECTORY }}/src/client && python main.py
