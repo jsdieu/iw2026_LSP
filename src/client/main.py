@@ -8,6 +8,9 @@ import time
 import typing as t
 from itertools import count
 
+from lsprotocol import converters
+import lsprotocol.types as lsp_types
+
 
 class LSPClient:
     """A minimalistic client for discussing with an LSP server."""
@@ -117,11 +120,19 @@ class TerminalLSPDemo:
     def __init__(self, client: LSPClient) -> None:
         self.client = client
         self.client.register_global_callback("debug", self.dump_message_callback)
+        self.client.register_callback("textDocument/publishDiagnostics", self.publish_diagnostics)
 
     def dump_message_callback(self, msg: dict) -> None:
         """Debug callback."""
         print("\n--- Received message ---")
         print(json.dumps(msg, indent=2))
+
+    def publish_diagnostics(self, response: dict) -> None:
+        converter = converters.get_converter()
+        message = converter.structure(response["params"], lsp_types.PublishDiagnosticsParams)
+        print(len(message.diagnostics), "issues found")
+        for diagnostic in message.diagnostics:
+            print(f"At line {diagnostic.range.start.line} - {diagnostic.range.end.line}: {diagnostic.message}")
 
     def run(self) -> None:
         """Interactive loop."""
@@ -158,7 +169,19 @@ class TerminalLSPDemo:
             print("File not found.")
             return
         uri = f"file:///{filename}"
-        raise NotImplementedError()
+        self.client.send_message({
+            "jsonrpc": "2.0",
+            "method": "textDocument/didOpen",
+            "params": {
+                "textDocument": {
+                    "uri": uri,
+                    "languageId": "todo",
+                    "version": 1,
+                    "text": text
+                }
+            }
+        })
+        self.client.handle_messages()
 
 if __name__ == "__main__":
     server_command = ["python3", "../lsp/main.py"]

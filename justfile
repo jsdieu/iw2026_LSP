@@ -45,8 +45,9 @@ install level="dev":
 clean:
     @find {{JUST_DIRECTORY}} -type d -name ".pytest_cache" -exec rm -rf {} \; 2>/dev/null || true
     @find {{JUST_DIRECTORY}} -type d -name ".mypy_cache" -exec rm -rf {} \; 2>/dev/null || true
-    @find {{JUST_DIRECTORY}} -name ".__pycache__" -exec rm -rf {} \; 2>/dev/null || true
+    @find {{JUST_DIRECTORY}} -name "__pycache__" -exec rm -rf {} \; 2>/dev/null || true
     @find {{JUST_DIRECTORY}} -name ".ruff_cache" -exec rm -rf {} \; 2>/dev/null || true
+    @find {{JUST_DIRECTORY}} -name ".DS_Store" -exec rm -rf {} \; 2>/dev/null || true
     @for suffix in "pyc pyo"; do find {{JUST_DIRECTORY}} -name "*.${suffix}" -exec rm -f {} \; 2>/dev/null || true ; done
     @rm -rf {{COVERAGE_REPORT_PATH}} || true
     @rm -rf .coverage || true
